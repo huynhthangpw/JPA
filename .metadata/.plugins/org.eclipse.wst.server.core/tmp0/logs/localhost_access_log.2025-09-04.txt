@@ -1,0 +1,10 @@
+127.0.0.1 - - [04/Sep/2025:15:43:38 +0700] "GET / HTTP/1.1" 404 752
+127.0.0.1 - - [04/Sep/2025:15:43:55 +0700] "GET / HTTP/1.1" 404 752
+0:0:0:0:0:0:0:1 - - [04/Sep/2025:15:43:57 +0700] "GET /favicon.ico HTTP/1.1" 404 763
+0:0:0:0:0:0:0:1 - - [04/Sep/2025:15:44:19 +0700] "GET /Project/admin/category HTTP/1.1" 500 3241
+127.0.0.1 - - [04/Sep/2025:15:49:45 +0700] "GET / HTTP/1.1" 404 752
+0:0:0:0:0:0:0:1 - - [04/Sep/2025:15:49:54 +0700] "GET /Project/admin/category HTTP/1.1" 500 3231
+0:0:0:0:0:0:0:1 - - [04/Sep/2025:15:50:14 +0700] "GET /Project/admin/category/create HTTP/1.1" 200 -
+0:0:0:0:0:0:0:1 - - [04/Sep/2025:15:52:48 +0700] "GET /Project/admin/category/create HTTP/1.1" 200 -
+0:0:0:0:0:0:0:1 - - [04/Sep/2025:15:52:52 +0700] "GET /Project/admin/category HTTP/1.1" 200 280
+0:0:0:0:0:0:0:1 - - [04/Sep/2025:15:52:57 +0700] "GET /Project/admin/category-form.jsp HTTP/1.1" 404 758

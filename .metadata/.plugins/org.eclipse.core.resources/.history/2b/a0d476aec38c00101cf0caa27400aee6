@@ -1,0 +1,55 @@
+package io.star.controllers;
+
+import io.star.config.JPAConfig;
+import io.star.model.User;
+import jakarta.persistence.EntityManager;
+import jakarta.persistence.NoResultException;
+import jakarta.servlet.ServletException;
+import jakarta.servlet.annotation.WebServlet;
+import jakarta.servlet.http.HttpServlet;
+import jakarta.servlet.http.HttpServletRequest;
+import jakarta.servlet.http.HttpServletResponse;
+import jakarta.servlet.http.HttpSession;
+
+@WebServlet("/login")
+public class Login extends HttpServlet {
+	@Override
+	protected void doPost(HttpServletRequest req, HttpServletResponse resp)
+			throws ServletException, java.io.IOException {
+
+		String username = req.getParameter("username");
+		String password = req.getParameter("password");
+
+		EntityManager em = JPAConfig.getEntityManager();
+
+		try {
+			User user = em
+					.createQuery("SELECT u FROM User u WHERE u.username = :username AND u.password = :password",
+							User.class)
+					.setParameter("username", username).setParameter("password", password).getSingleResult();
+
+			if (user != null) {
+				HttpSession session = req.getSession();
+				session.setAttribute("user", user);
+
+				switch (user.getRoleId()) {
+				case 1:
+					resp.sendRedirect(req.getContextPath() + "/user/home");
+					break;
+				case 2:
+					resp.sendRedirect(req.getContextPath() + "/manager/home");
+					break;
+				case 3:
+					resp.sendRedirect(req.getContextPath() + "/admin/home");
+					break;
+				}
+			} else {
+				resp.sendRedirect("login.jsp?error=1");
+			}
+		} catch (NoResultException e) {
+			resp.sendRedirect("login.jsp?error=1");
+		} finally {
+			em.close();
+		}
+	}
+}

@@ -1,0 +1,19 @@
+package io.star.dao;
+
+import java.util.List;
+
+import io.star.entity.Category;
+
+public interface CategoryDAO {
+
+	void create(Category cate);
+	
+	void update(Category cate);
+	
+	void remove(int id);
+	
+	Category findById(int id);
+	
+	List<Category> findAll();
+
+}

@@ -1,0 +1,26 @@
+<%@ page contentType="text/html;charset=UTF-8"%>
+<%@ page import="java.util.List, io.star.entity.Category"%>
+<%
+List<Category> list = (List<Category>) request.getAttribute("list");
+%>
+<h2>Danh sách danh mục</h2>
+<a href="category-form.jsp">Thêm mới</a>
+<table border="1">
+	<tr>
+		<th>ID</th>
+		<th>Tên danh mục</th>
+		<th>Icon</th>
+		<th>Hành động</th>
+	</tr>
+	<%
+	for (Category c : list) {
+	%>
+	<tr>
+		<td><%=c.getCateid()%></td>
+		<td><%=c.getCatename()%></td>
+		<td><img src="<%=c.getIcon()%>" width="30" /></td>
+		<td><a href="edit?id=<%=c.getCateid()%>">Cập nhật</a> | <a
+			href="delete?id=<%=c.getCateid()%>">Xóa</a></td>
+	</tr>
+	<% } %>
+</table>

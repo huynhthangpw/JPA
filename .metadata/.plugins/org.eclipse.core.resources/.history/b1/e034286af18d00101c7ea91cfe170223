@@ -1,0 +1,27 @@
+package io.store.config;
+
+import io.store.model.User;
+import jakarta.persistence.EntityManager;
+import jakarta.persistence.EntityManagerFactory;
+import jakarta.persistence.Persistence;
+
+public class JPAConfig {
+
+	public static void main(String[] args) {
+		EntityManagerFactory emf = Persistence.createEntityManagerFactory("jpa-example");
+		EntityManager em = emf.createEntityManager();
+
+		em.getTransaction().begin();
+
+		User user = new User();
+		user.setUsername("admin");
+		user.setPassword("123456");
+
+		em.persist(user);
+
+		em.getTransaction().commit();
+
+		em.close();
+		emf.close();
+	}
+}

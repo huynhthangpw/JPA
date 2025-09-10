@@ -1,0 +1,64 @@
+package io.store.filter;
+
+import java.io.IOException;
+
+import io.store.model.User;
+import jakarta.servlet.Filter;
+import jakarta.servlet.FilterChain;
+import jakarta.servlet.ServletException;
+import jakarta.servlet.ServletRequest;
+import jakarta.servlet.ServletResponse;
+import jakarta.servlet.annotation.WebFilter;
+import jakarta.servlet.http.HttpServletRequest;
+import jakarta.servlet.http.HttpServletResponse;
+import jakarta.servlet.http.HttpSession;
+
+@WebFilter("/*")   // lọc tất cả request
+public class RoleFilter implements Filter {
+
+    @Override
+    public void doFilter(ServletRequest request, ServletResponse response, FilterChain chain)
+            throws IOException, ServletException {
+
+        HttpServletRequest req = (HttpServletRequest) request;
+        HttpServletResponse resp = (HttpServletResponse) response;
+        HttpSession session = req.getSession(false);
+
+        String uri = req.getRequestURI();
+        User user = (session != null) ? (User) session.getAttribute("user") : null;
+
+        // Nếu chưa login thì chặn truy cập vào /user/* , /manager/* , /admin/*
+        if (user == null && (uri.startsWith(req.getContextPath() + "/user")
+                || uri.startsWith(req.getContextPath() + "/manager")
+                || uri.startsWith(req.getContextPath() + "/admin"))) {
+            resp.sendRedirect(req.getContextPath() + "/login.jsp");
+            return;
+        }
+
+        // Nếu login rồi thì check role
+        if (user != null) {
+            int role = user.getRoleId();
+
+            // User chỉ được phép vào /user/*
+            if (role == 1 && !uri.startsWith(req.getContextPath() + "/user")) {
+                resp.sendRedirect(req.getContextPath() + "/user/home");
+                return;
+            }
+
+            // Manager chỉ được phép vào /manager/*
+            if (role == 2 && !uri.startsWith(req.getContextPath() + "/manager")) {
+                resp.sendRedirect(req.getContextPath() + "/manager/home");
+                return;
+            }
+
+            // Admin chỉ được phép vào /admin/*
+            if (role == 3 && !uri.startsWith(req.getContextPath() + "/admin")) {
+                resp.sendRedirect(req.getContextPath() + "/admin/home");
+                return;
+            }
+        }
+
+        // Cho qua nếu đúng quyền
+        chain.doFilter(request, response);
+    }
+}

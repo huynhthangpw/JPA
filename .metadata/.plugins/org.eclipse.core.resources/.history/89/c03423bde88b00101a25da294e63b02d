@@ -1,0 +1,89 @@
+package io.star.controllers;
+
+import java.io.IOException;
+import java.util.List;
+
+import io.star.dao.CategoryDAO;
+import io.star.entity.Category;
+import jakarta.servlet.ServletException;
+import jakarta.servlet.annotation.WebServlet;
+import jakarta.servlet.http.HttpServlet;
+import jakarta.servlet.http.HttpServletRequest;
+import jakarta.servlet.http.HttpServletResponse;
+
+@WebServlet({ "/admin/category", "/admin/category/create", "/admin/category/edit", "/admin/category/update",
+		"/admin/category/delete" })
+public class CategoryController extends HttpServlet {
+	private CategoryDAO dao = new CategoryDAO() {
+		
+		@Override
+		public void update(Category cate) {
+			// TODO Auto-generated method stub
+			
+		}
+		
+		@Override
+		public void remove(int id) {
+			// TODO Auto-generated method stub
+			
+		}
+		
+		@Override
+		public Category findById(int id) {
+			// TODO Auto-generated method stub
+			return null;
+		}
+		
+		@Override
+		public List<Category> findAll() {
+			// TODO Auto-generated method stub
+			return null;
+		}
+		
+		@Override
+		public void create(Category cate) {
+			// TODO Auto-generated method stub
+			
+		}
+	};
+
+	@Override
+	protected void doGet(HttpServletRequest req, HttpServletResponse resp) throws ServletException, IOException {
+		String path = req.getServletPath();
+
+		if (path.equals("/admin/category")) {
+			List<Category> list = dao.findAll();
+			req.setAttribute("list", list);
+			req.getRequestDispatcher("/views/category-list.jsp").forward(req, resp);
+		} else if (path.equals("/admin/category/edit")) {
+			int id = Integer.parseInt(req.getParameter("id"));
+			Category cate = dao.findById(id);
+			req.setAttribute("cate", cate);
+			req.getRequestDispatcher("/views/category-form.jsp").forward(req, resp);
+		} else if (path.equals("/admin/category/delete")) {
+			int id = Integer.parseInt(req.getParameter("id"));
+			dao.remove(id);
+			resp.sendRedirect(req.getContextPath() + "/admin/category");
+		}
+	}
+
+	@Override
+	protected void doPost(HttpServletRequest req, HttpServletResponse resp) throws ServletException, IOException {
+		String path = req.getServletPath();
+
+		if (path.equals("/admin/category/create")) {
+			Category cate = new Category();
+			cate.setCatename(req.getParameter("cate_name"));
+			cate.setIcon(req.getParameter("icon"));
+			dao.create(cate);
+			resp.sendRedirect(req.getContextPath() + "/admin/category");
+		} else if (path.equals("/admin/category/update")) {
+			Category cate = new Category();
+			cate.setCateid(Integer.parseInt(req.getParameter("id")));
+			cate.setCatename(req.getParameter("cate_name"));
+			cate.setIcon(req.getParameter("icon"));
+			dao.update(cate);
+			resp.sendRedirect(req.getContextPath() + "/admin/category");
+		}
+	}
+}

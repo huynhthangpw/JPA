@@ -1,0 +1,57 @@
+package io.star.filter;
+
+
+
+import java.io.IOException;
+
+import io.star.model.User;
+import jakarta.servlet.Filter;
+import jakarta.servlet.FilterChain;
+import jakarta.servlet.ServletException;
+import jakarta.servlet.ServletRequest;
+import jakarta.servlet.ServletResponse;
+import jakarta.servlet.annotation.WebFilter;
+import jakarta.servlet.http.HttpServletRequest;
+import jakarta.servlet.http.HttpServletResponse;
+import jakarta.servlet.http.HttpSession;
+
+@WebFilter("/*")
+public class AuthFilter implements Filter {
+    @Override
+    public void doFilter(ServletRequest request, ServletResponse response,
+                         FilterChain chain) throws IOException, ServletException {
+
+        HttpServletRequest req = (HttpServletRequest) request;
+        HttpServletResponse resp = (HttpServletResponse) response;
+
+        String path = req.getRequestURI();
+        HttpSession session = req.getSession(false);
+
+        if (path.endsWith("login") || path.contains("css") || path.contains("js")) {
+            chain.doFilter(request, response);
+            return;
+        }
+
+        User user = (session != null) ? (User) session.getAttribute("user") : null;
+
+        if (user == null) {
+            resp.sendRedirect(req.getContextPath() + "/views/login.jsp");
+            return;
+        }
+
+        if (path.startsWith(req.getContextPath() + "/user") && user.getRoleId() != 1) {
+            resp.sendRedirect(req.getContextPath() + "/access-denied.jsp");
+            return;
+        }
+        if (path.startsWith(req.getContextPath() + "/manager") && user.getRoleId() != 2) {
+            resp.sendRedirect(req.getContextPath() + "/access-denied.jsp");
+            return;
+        }
+        if (path.startsWith(req.getContextPath() + "/admin") && user.getRoleId() != 3) {
+            resp.sendRedirect(req.getContextPath() + "/access-denied.jsp");
+            return;
+        }
+
+        chain.doFilter(request, response);
+    }
+}

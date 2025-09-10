@@ -1,0 +1,5 @@
+package io.store.dao.impl;
+
+public class CategoryDAOImpl {
+
+}

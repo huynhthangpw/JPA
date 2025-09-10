@@ -1,0 +1,28 @@
+package io.star.dao.impl;
+
+import io.star.dao.UserDAO;
+import io.star.model.User;
+import jakarta.persistence.EntityManager;
+import jakarta.persistence.EntityManagerFactory;
+import jakarta.persistence.Persistence;
+
+public class UserDAOImpl implements UserDAO{
+
+	private EntityManagerFactory emf = Persistence.createEntityManagerFactory("mydb");
+
+    @Override
+    public User login(String username, String password) {
+        EntityManager em = emf.createEntityManager();
+        try {
+            return em.createQuery(
+                    "SELECT u FROM User u WHERE u.username = :uname AND u.password = :pass", User.class)
+                    .setParameter("uname", username)
+                    .setParameter("pass", password)
+                    .getSingleResult();
+        } catch (Exception e) {
+            return null;
+        } finally {
+            em.close();
+        }
+    }
+}

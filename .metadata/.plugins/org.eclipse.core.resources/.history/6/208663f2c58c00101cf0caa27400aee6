@@ -1,0 +1,49 @@
+package io.star.controllers;
+
+import io.star.config.JPAConfig;
+import io.star.dao.UserDAO;
+import io.star.dao.impl.UserDAOImpl;
+import io.star.model.User;
+import jakarta.persistence.EntityManager;
+import jakarta.persistence.NoResultException;
+import jakarta.servlet.ServletException;
+import jakarta.servlet.annotation.WebServlet;
+import jakarta.servlet.http.HttpServlet;
+import jakarta.servlet.http.HttpServletRequest;
+import jakarta.servlet.http.HttpServletResponse;
+import jakarta.servlet.http.HttpSession;
+
+@WebServlet("/login")
+public class Login extends HttpServlet {
+	private UserDAO userDAO = new UserDAOImpl();
+
+	@Override
+	protected void doPost(HttpServletRequest req, HttpServletResponse resp) throws ServletException, IOException {
+		String uname = req.getParameter("username");
+		String pass = req.getParameter("password");
+
+		User user = userDAO.login(uname, pass);
+
+		if (user != null) {
+			HttpSession session = req.getSession();
+			session.setAttribute("user", user);
+
+			// redirect theo role
+			switch (user.getRoleid()) {
+			case 1:
+				resp.sendRedirect(req.getContextPath() + "/user/home");
+				break;
+			case 2:
+				resp.sendRedirect(req.getContextPath() + "/manager/home");
+				break;
+			case 3:
+				resp.sendRedirect(req.getContextPath() + "/admin/home");
+				break;
+			default:
+				resp.sendRedirect(req.getContextPath() + "/login.jsp?error=role");
+			}
+		} else {
+			resp.sendRedirect(req.getContextPath() + "/login.jsp?error=invalid");
+		}
+	}
+}

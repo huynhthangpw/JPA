@@ -1,0 +1,5 @@
+package io.star.dao;
+
+public interface UserDAO {
+
+}

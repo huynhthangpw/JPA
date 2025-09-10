@@ -1,0 +1,5 @@
+package io.store.controller;
+
+public class Category {
+
+}
